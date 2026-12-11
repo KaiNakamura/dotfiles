@@ -2,7 +2,7 @@
 
 set -e
 
-GODOT_VERSION="4.7.2"
+GODOT_VERSION="4.8"
 GODOT_FLAVOR="stable"
 
 INSTALL_DIR="$HOME/.local/godot"
