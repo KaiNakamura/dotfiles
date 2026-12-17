@@ -12,6 +12,7 @@ A PR description is what the reviewer approves. It shows only the current state 
 - It is a high-level overview: what the branch does and why, current screenshots, how to test.
 - Recapture every screenshot and GIF from the current code. Delete the old ones from wherever the media is hosted, so no stale image can be linked.
 - No "before" images. The base branch is the before.
+- Screenshots are always full-screen, at in-game scale: the whole game window, not a crop or zoom of the widget. The user judges UI in context and at the size players will see it.
 - No open questions and no lists of tuning constants. Pick sensible defaults and make them easy to change; ask the user directly (chat, not the PR) only for calls that truly need them.
 
 ## The comment
