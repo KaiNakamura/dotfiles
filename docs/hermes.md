@@ -17,6 +17,7 @@ HERMES_HUB_KEY=... ./install.sh hermes
 - Installs Hermes with the official script (`--non-interactive`). uv and npm use the public registries.
 - Writes these settings to `~/.hermes/.env` (chmod 600): `API_SERVER_ENABLED=true`, `API_SERVER_HOST=0.0.0.0`, `API_SERVER_PORT=8642`, and an `API_SERVER_KEY` that is generated once.
 - Profiles that include `kde` also install Hermes Desktop (`hermes desktop --build-only`).
+- Merges Desktop keybinds into `~/.hermes/ui-preferences.json` (`hermes.desktop.keybinds`): Alt+A dictate, Alt+H/L previous/next tab, Alt+1-9 tab slots, Alt+Q close tab. Other `values` and other keybind overrides stay. `layout.editMode`, `view.reopenTab`, and `session.newTab` are not set. A matching file is left unchanged, including `revision`.
 - Plasma skips `~/.local/share/icons/hicolor` without `index.theme`, so `Icon=hermes` draws nothing. The install writes that index, points `Icon=` at the installed PNG, sets `StartupWMClass=Hermes` (a packaged window still matches `com.nousresearch.hermes.desktop`), and sets `desktop.manage_launcher_entry` false so Hermes does not rewrite the entry.
 - Sets the timezone to `America/New_York` and writes a one-line `SOUL.md` role.
 - Runs the gateway with the systemd user unit `hermes-spoke.service`. Coder has no systemd, so `start_hermes = true` starts it at install instead (`ensure_hermes_gateway`, the same approach as `start_tailscale`).

@@ -74,6 +74,11 @@ patch_desktop_entry() {
             if (!wm_done) print "StartupWMClass=Hermes"
         }
     ' "$_entry" > "$_tmp"
+    # Second install leaves a matching entry untouched.
+    if cmp -s "$_entry" "$_tmp" 2>/dev/null; then
+        rm -f "$_tmp"
+        return 0
+    fi
     cat "$_tmp" > "$_entry"
     rm -f "$_tmp"
     chmod 755 "$_entry"

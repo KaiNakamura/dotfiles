@@ -148,6 +148,9 @@ install_hermes_desktop() {
     echo "hermes-desktop: launcher icon set"
 }
 
+# Desktop keybinds live in this machine's ui-preferences.json. Other overrides stay.
+python3 "$WORKDIR/ui-preferences.py" "$HH/ui-preferences.json"
+
 install_hermes_desktop
 
 echo "hermes-spoke: register on hub with: hermes-spoke hub-cmd"
