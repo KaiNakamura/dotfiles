@@ -9,9 +9,10 @@ A PR description is what the reviewer approves. It shows only the current state 
 
 - Rewrite it from scratch on every update. Don't append to it.
 - Describe the branch as it is now. No "Latest:", "Update:", "Round 2", "previously", or "now X instead of Y".
+- It is a high-level overview: what the branch does and why, current screenshots, how to test.
 - Recapture every screenshot and GIF from the current code. Delete the old ones from wherever the media is hosted, so no stale image can be linked.
-  - A "before" image is fine if it is captioned "Before (base branch)".
-- List only questions that are still open.
+- No "before" images. The base branch is the before.
+- No open questions and no lists of tuning constants. Pick sensible defaults and make them easy to change; ask the user directly (chat, not the PR) only for calls that truly need them.
 
 ## The comment
 
