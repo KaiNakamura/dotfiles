@@ -3,8 +3,9 @@
 #
 # The caller's desktop is the desktop of the nearest ancestor process that
 # owns a window, so a link opened from a terminal lands on that terminal's
-# desktop even while you are looking at another one. Without such an
-# ancestor (a click in Slack, say), it is the current desktop.
+# desktop even while you are looking at another one. When that process owns
+# several windows, the active one is used if it belongs to the caller.
+# Without such an ancestor (a click in Slack, say), it is the current desktop.
 #
 # If that is the current desktop and the preferred browser has a window on
 # it, focus it and open the URL as a new tab. Otherwise, open a new browser
@@ -136,10 +137,20 @@ var ancestors = "$ANCESTOR_PIDS".split(",");
 var currentDesktop = workspace.currentDesktop;
 var clients = workspace.clientList();
 var targetDesktop = currentDesktop;
+var active = workspace.activeClient;
 var owner = null;
+var ownerAnc = -1;
 for (var a = 0; a < ancestors.length && !owner; a++) {
     for (var i = 0; i < clients.length; i++) {
-        if (clients[i].pid.toString() === ancestors[a]) { owner = clients[i]; break; }
+        if (clients[i].pid.toString() === ancestors[a]) { owner = clients[i]; ownerAnc = a; break; }
+    }
+}
+// One process can own windows on several desktops, and the first match in
+// clientList may be on another one. A click focuses its window first, so if
+// the active window belongs to the caller, use that window instead.
+if (owner && active) {
+    for (var b = 0; b <= ownerAnc; b++) {
+        if (active.pid.toString() === ancestors[b]) { owner = active; break; }
     }
 }
 if (owner && !owner.onAllDesktops) targetDesktop = owner.desktop;
