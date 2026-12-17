@@ -14,8 +14,10 @@ The `hermes` module turns a machine into a spoke of the Hermes hub, which runs o
 HERMES_HUB_KEY=... ./install.sh hermes
 ```
 
-- Installs Hermes with the official script (`--non-interactive`).
+- Installs Hermes with the official script (`--non-interactive`). uv and npm use the public registries.
 - Writes these settings to `~/.hermes/.env` (chmod 600): `API_SERVER_ENABLED=true`, `API_SERVER_HOST=0.0.0.0`, `API_SERVER_PORT=8642`, and an `API_SERVER_KEY` that is generated once.
+- Profiles that include `kde` also install Hermes Desktop (`hermes desktop --build-only`).
+- Plasma skips `~/.local/share/icons/hicolor` without `index.theme`, so `Icon=hermes` draws nothing. The install writes that index, points `Icon=` at the installed PNG, sets `StartupWMClass=Hermes` (a packaged window still matches `com.nousresearch.hermes.desktop`), and sets `desktop.manage_launcher_entry` false so Hermes does not rewrite the entry.
 - Sets the timezone to `America/New_York` and writes a one-line `SOUL.md` role.
 - Runs the gateway with the systemd user unit `hermes-spoke.service`. Coder has no systemd, so `start_hermes = true` starts it at install instead (`ensure_hermes_gateway`, the same approach as `start_tailscale`).
 - Hermes still needs a model provider. Configure it once with `hermes setup` or `hermes config set`.
