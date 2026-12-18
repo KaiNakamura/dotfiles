@@ -21,6 +21,8 @@ OVERRIDES = {
     "session.prev": ["alt+h"],
     "session.next": ["alt+l"],
     "view.closeTab": ["alt+q"],
+    # Ctrl+D switches to the default profile; unbound so it can't fire by mistake.
+    "profile.default": [],
 }
 for _slot in range(1, 10):
     OVERRIDES[f"view.tabSlot.{_slot}"] = [f"alt+{_slot}"]
@@ -181,6 +183,7 @@ def _self_test():
         assert binds["composer.voice"] == ["alt+v"]
         assert binds["composer.dictate"] == ["alt+a"]
         assert binds["view.tabSlot.9"] == ["alt+9"]
+        assert binds["profile.default"] == []
         second = open(path2, encoding="utf-8").read()
         merge_file(path2)
         assert open(path2, encoding="utf-8").read() == second
@@ -220,6 +223,7 @@ def _self_test():
         assert binds["composer.dictate"] == ["alt+a"]
         assert binds["view.closeTab"] == ["alt+q"]
         assert binds["view.tabSlot.1"] == ["alt+1"]
+        assert binds["profile.default"] == []
         for left_alone in ("layout.editMode", "view.reopenTab", "session.newTab"):
             assert left_alone not in binds
         merge_file(path4)
