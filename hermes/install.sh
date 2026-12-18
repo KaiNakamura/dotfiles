@@ -11,8 +11,23 @@ WORKDIR="$DOTFILES_ROOT/hermes"
 . "$DOTFILES_ROOT/lib/asset.sh"
 # shellcheck source=../lib/shell_rc.sh
 . "$DOTFILES_ROOT/lib/shell_rc.sh"
+# shellcheck source=linux-desktop.sh
+. "$WORKDIR/linux-desktop.sh"
 
 HH=${HERMES_HOME:-$HOME/.hermes}
+
+# Public PyPI and npm. Work hosts point uv and npm at CodeArtifact (401 when creds expire).
+run_public() {
+    env -u UV_INDEX_URL -u UV_EXTRA_INDEX_URL -u UV_INDEX \
+        -u PIP_INDEX_URL -u PIP_EXTRA_INDEX_URL \
+        -u npm_config_userconfig -u NPM_CONFIG_REGISTRY \
+        UV_DEFAULT_INDEX=https://pypi.org/simple \
+        UV_NO_CONFIG=1 \
+        PIP_CONFIG_FILE=/dev/null \
+        NPM_CONFIG_USERCONFIG=/dev/null \
+        npm_config_registry=https://registry.npmjs.org/ \
+        "$@"
+}
 export PATH="$HOME/.local/bin:$PATH"
 
 case $(uname -s) in
@@ -34,11 +49,8 @@ else
     # Non-interactive skips setup (and the Grok importer).
     echo "hermes-spoke: installing hermes via official script"
     # Spokes need no browser or computer-use.
-    # Public PyPI: work boxes point uv/pip at CodeArtifact (401 when creds expire).
     curl -fsSL https://hermes-agent.nousresearch.com/install.sh |
-        env -u UV_INDEX_URL -u UV_EXTRA_INDEX_URL -u UV_INDEX -u PIP_INDEX_URL -u PIP_EXTRA_INDEX_URL \
-            UV_DEFAULT_INDEX=https://pypi.org/simple UV_NO_CONFIG=1 PIP_CONFIG_FILE=/dev/null \
-            bash -s -- --non-interactive --skip-computer-use --skip-browser
+        run_public bash -s -- --non-interactive --skip-computer-use --skip-browser
 fi
 
 mkdir -p "$HH"
@@ -68,10 +80,8 @@ printf 'Machine spoke %s. Do work on this machine when the hub (Grok Bot) asks. 
 
 cp "$(resolve_asset "$WORKDIR/hub.env")" "$HH/hub.env"
 mkdir -p "$HOME/.local/bin"
-# Provider libs now, from public PyPI, so runtime never lazy-installs
-# (work pip.conf -> CodeArtifact, 401 when creds expire). Jobs keep it.
-PIP_CONFIG_FILE=/dev/null UV_NO_CONFIG=1 UV_DEFAULT_INDEX=https://pypi.org/simple \
-    hermes pm install --extra anthropic || echo "hermes: preinstall failed, will lazy-install" >&2
+# Provider libs now, from public PyPI, so runtime never lazy-installs. Jobs keep it.
+run_public hermes pm install --extra anthropic || echo "hermes: preinstall failed, will lazy-install" >&2
 
 # sshd, so the hub can reach this spoke. Enabled = survives reboots.
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
@@ -116,5 +126,31 @@ else
         *) echo "hermes-spoke: no systemd; run 'hermes gateway install' or 'hermes gateway run'" ;;
     esac
 fi
+
+# Desktop app on profiles that install KDE. Headless spokes (coder) skip the Electron build.
+install_hermes_desktop() {
+    [ "$(uname -s)" = Linux ] || return 0
+    case " ${PROFILE_MODULES:-} " in
+        *" kde "*) ;;
+        *) echo "hermes-desktop: profile has no kde, skipping"; return 0 ;;
+    esac
+
+    echo "hermes-desktop: installing"
+    # Launcher management stays off except while this build refreshes the entry.
+    hermes config set desktop.manage_launcher_entry true >/dev/null
+    if ! run_public hermes desktop --build-only; then
+        hermes config set desktop.manage_launcher_entry false >/dev/null || true
+        exit 1
+    fi
+    fix_hermes_linux_desktop
+    # A launch would otherwise rewrite Icon=hermes and drop the absolute path.
+    hermes config set desktop.manage_launcher_entry false >/dev/null
+    echo "hermes-desktop: launcher icon set"
+}
+
+# Desktop keybinds live in this machine's ui-preferences.json. Other overrides stay.
+python3 "$WORKDIR/ui-preferences.py" "$HH/ui-preferences.json"
+
+install_hermes_desktop
 
 echo "hermes-spoke: register on hub with: hermes-spoke hub-cmd"
