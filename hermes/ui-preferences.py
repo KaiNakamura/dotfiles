@@ -15,11 +15,14 @@ import tempfile
 KEYBINDS = "hermes.desktop.keybinds"
 
 # Approved overrides. layout.editMode, view.reopenTab, and session.newTab
-# are left as the user (or Hermes) set them.
+# are left as the user (or Hermes) set them. Each listed action's chord
+# array is replaced as a whole, so session.prev/next keep the Hermes
+# defaults (Ctrl+Shift+Tab / Ctrl+Tab and Ctrl+PageUp / Ctrl+PageDown)
+# and add Alt+H / Alt+L.
 OVERRIDES = {
     "composer.dictate": ["alt+a"],
-    "session.prev": ["alt+h"],
-    "session.next": ["alt+l"],
+    "session.prev": ["ctrl+shift+tab", "ctrl+pageup", "alt+h"],
+    "session.next": ["ctrl+tab", "ctrl+pagedown", "alt+l"],
     "view.closeTab": ["alt+q"],
     # Ctrl+D switches to the default profile; unbound so it can't fire by mistake.
     "profile.default": [],
@@ -138,6 +141,8 @@ def _self_test():
         binds = json.loads(doc["values"][KEYBINDS])
         for action, chords in OVERRIDES.items():
             assert binds[action] == chords, action
+        assert binds["session.prev"] == ["ctrl+shift+tab", "ctrl+pageup", "alt+h"]
+        assert binds["session.next"] == ["ctrl+tab", "ctrl+pagedown", "alt+l"]
         for left_alone in ("layout.editMode", "view.reopenTab", "session.newTab"):
             assert left_alone not in binds
         assert oct(os.stat(path).st_mode & 0o777) == "0o600"
@@ -182,6 +187,8 @@ def _self_test():
         assert binds["session.newTab"] == ["alt+n"]
         assert binds["composer.voice"] == ["alt+v"]
         assert binds["composer.dictate"] == ["alt+a"]
+        assert binds["session.prev"] == ["ctrl+shift+tab", "ctrl+pageup", "alt+h"]
+        assert binds["session.next"] == ["ctrl+tab", "ctrl+pagedown", "alt+l"]
         assert binds["view.tabSlot.9"] == ["alt+9"]
         assert binds["profile.default"] == []
         second = open(path2, encoding="utf-8").read()
@@ -221,6 +228,8 @@ def _self_test():
         assert doc["revision"] == 3
         binds = json.loads(doc["values"][KEYBINDS])
         assert binds["composer.dictate"] == ["alt+a"]
+        assert binds["session.prev"] == ["ctrl+shift+tab", "ctrl+pageup", "alt+h"]
+        assert binds["session.next"] == ["ctrl+tab", "ctrl+pagedown", "alt+l"]
         assert binds["view.closeTab"] == ["alt+q"]
         assert binds["view.tabSlot.1"] == ["alt+1"]
         assert binds["profile.default"] == []
@@ -228,6 +237,36 @@ def _self_test():
             assert left_alone not in binds
         merge_file(path4)
         assert json.loads(open(path4, encoding="utf-8").read())["revision"] == 3
+
+        # session.prev/next that only have Alt+H/L still get the default chords.
+        path5 = os.path.join(root, "alt-only.json")
+        with open(path5, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "version": 1,
+                    "generation": generation,
+                    "revision": 5,
+                    "values": {
+                        KEYBINDS: encode_keybinds(
+                            {
+                                "session.prev": ["alt+h"],
+                                "session.next": ["alt+l"],
+                                "composer.dictate": ["alt+a"],
+                            }
+                        )
+                    },
+                },
+                fh,
+            )
+        merge_file(path5)
+        doc = json.loads(open(path5, encoding="utf-8").read())
+        assert doc["revision"] == 6
+        binds = json.loads(doc["values"][KEYBINDS])
+        assert binds["session.prev"] == ["ctrl+shift+tab", "ctrl+pageup", "alt+h"]
+        assert binds["session.next"] == ["ctrl+tab", "ctrl+pagedown", "alt+l"]
+        assert binds["composer.dictate"] == ["alt+a"]
+        merge_file(path5)
+        assert json.loads(open(path5, encoding="utf-8").read())["revision"] == 6
 
         listed = os.path.join(root, "listed.json")
         with open(listed, "w", encoding="utf-8") as fh:
