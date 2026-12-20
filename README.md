@@ -44,6 +44,20 @@ cd ~/repos/dotfiles
 ./install.sh
 ```
 
+## Opt-in modules
+
+Some modules are not in any profile. Install them by name:
+
+```bash
+./install.sh godot
+./install.sh minecraft
+```
+
+Minecraft Launcher uses Mojang's official Debian package:
+
+- Download page: https://www.minecraft.net/en-us/download
+- Direct package: https://launcher.mojang.com/download/Minecraft.deb
+
 ## Profiles
 
 Different machines can have different configurations (e.g., work vs home). Set a profile before or during install:
