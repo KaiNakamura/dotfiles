@@ -73,6 +73,11 @@ kwriteconfig5 --file kwinrc --group General --key MiddleClickPaste false
 # Filter task switcher to show only windows from current desktop
 kwriteconfig5 --file kwinrc --group TabBox --key ShowOnlyCurrentDesktop true
 
+# Hide kubuntu-notification-helper reboot-required popups.
+# After /var/run/reboot-required is set, unattended-upgrades apt transactions
+# re-fire the popup on every dpkg-run-stamp change. Other helper notices stay on.
+kwriteconfig5 --file notificationhelper --group Event --key hideRestartNotifier true
+
 # ===== Default Applications =====
 
 # Kitty
