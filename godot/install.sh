@@ -38,6 +38,47 @@ else
     echo "Godot installed to $BINARY"
 fi
 
+# Export templates, needed by `godot --export-*`. Godot looks for them in
+# export_templates/<version>.<flavor>/ with no nested templates/ directory.
+TEMPLATES_ROOT="$HOME/.local/share/godot/export_templates"
+TEMPLATES_DIR="$TEMPLATES_ROOT/${GODOT_VERSION}.${GODOT_FLAVOR}"
+
+if [[ -f "$TEMPLATES_DIR/version.txt" && -f "$TEMPLATES_DIR/linux_release.x86_64" && -f "$TEMPLATES_DIR/linux_debug.x86_64" ]]; then
+    echo "Godot ${GODOT_VERSION}-${GODOT_FLAVOR} export templates are already installed, skipping download..."
+else
+    echo "Downloading Godot ${GODOT_VERSION}-${GODOT_FLAVOR} export templates (~1.4 GB)..."
+
+    TEMPLATES_URL="https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=${GODOT_FLAVOR}&slug=export_templates.tpz&platform=templates"
+
+    mkdir -p "$TEMPLATES_ROOT"
+    TPZ_FILE=$(mktemp --suffix=.tpz)
+    EXTRACT_DIR=$(mktemp -d)
+    # Staged under TEMPLATES_ROOT so the final mv is a same-filesystem rename
+    STAGE_DIR=$(mktemp -d -p "$TEMPLATES_ROOT" .staging.XXXXXX)
+    trap 'rm -rf "$TPZ_FILE" "$EXTRACT_DIR" "$STAGE_DIR"' EXIT
+
+    curl -fL "$TEMPLATES_URL" -o "$TPZ_FILE"
+    unzip -q -o "$TPZ_FILE" -d "$EXTRACT_DIR"
+
+    for f in version.txt linux_release.x86_64 linux_debug.x86_64; do
+        if [[ ! -f "$EXTRACT_DIR/templates/$f" ]]; then
+            echo "Export templates archive is missing templates/$f" >&2
+            exit 1
+        fi
+    done
+
+    mv "$EXTRACT_DIR"/templates/* "$STAGE_DIR"/
+    chmod +x "$STAGE_DIR"/linux_*.x86_64
+    rm -rf "$TEMPLATES_DIR"
+    mv "$STAGE_DIR" "$TEMPLATES_DIR"
+    chmod 755 "$TEMPLATES_DIR"
+
+    rm -rf "$TPZ_FILE" "$EXTRACT_DIR"
+    trap - EXIT
+
+    echo "Godot export templates installed to $TEMPLATES_DIR"
+fi
+
 # Symlink to PATH
 mkdir -p ~/.local/bin
 ln -sf "$BINARY" ~/.local/bin/godot
