@@ -151,6 +151,13 @@ install_hermes_desktop() {
 # Desktop keybinds live in this machine's ui-preferences.json. Other overrides stay.
 python3 "$WORKDIR/ui-preferences.py" "$HH/ui-preferences.json"
 
+# Desktop talks to the hub Webapp, not the spoke API in HUB_URL. Only profiles
+# that set DESKTOP_HUB_URL get a remote primary; work and coder stay unset.
+_desktop_url=$(sed -n 's/^DESKTOP_HUB_URL=//p' "$(resolve_asset "$WORKDIR/hub.env")" | tail -1)
+if [ -n "$_desktop_url" ]; then
+    python3 "$WORKDIR/gateway-connections.py" "$HH/gateway-connections.json" "$_desktop_url"
+fi
+
 install_hermes_desktop
 
 echo "hermes-spoke: register on hub with: hermes-spoke hub-cmd"
