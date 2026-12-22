@@ -148,7 +148,8 @@ install_hermes_desktop() {
     echo "hermes-desktop: launcher icon set"
 }
 
-# Desktop keybinds live in this machine's ui-preferences.json. Other overrides stay.
+# Desktop UI preferences live in this machine's ui-preferences.json.
+# Managed keybinds are overwritten; other values are seeded only when missing.
 python3 "$WORKDIR/ui-preferences.py" "$HH/ui-preferences.json"
 
 # Desktop talks to the hub Webapp, not the spoke API in HUB_URL. Only profiles
