@@ -57,6 +57,15 @@ else
     echo "apply-open-browser.sh not found in $WORKDIR"
 fi
 
+# Suppress the portal's System Settings -> Shortcuts popup
+if [[ -f "$WORKDIR/apply-settings-popup.sh" ]]; then
+    echo "Configuring settings popup fix..."
+    chmod +x "$WORKDIR/apply-settings-popup.sh"
+    "$WORKDIR/apply-settings-popup.sh"
+else
+    echo "apply-settings-popup.sh not found in $WORKDIR"
+fi
+
 # Install dotool (cursor movement tool for Wayland)
 echo "Installing dotool..."
 if ! command -v dotool &> /dev/null && ! [[ -x "$HOME/.local/bin/dotool" ]]; then
