@@ -18,6 +18,7 @@ HERMES_HUB_KEY=... ./install.sh hermes
 - Writes these settings to `~/.hermes/.env` (chmod 600): `API_SERVER_ENABLED=true`, `API_SERVER_HOST=0.0.0.0`, `API_SERVER_PORT=8642`, and an `API_SERVER_KEY` that is generated once.
 - Profiles that include `kde` also install Hermes Desktop (`hermes desktop --build-only`).
 - Merges Desktop keybinds into `~/.hermes/ui-preferences.json` (`hermes.desktop.keybinds`): Alt+A dictate, previous/next tab on Ctrl+Shift+Tab / Ctrl+Tab and Ctrl+PageUp / Ctrl+PageDown plus Alt+H / Alt+L, Alt+1-9 tab slots, Alt+Q close tab, Ctrl+D (default profile) unbound. Other `values` and other keybind overrides stay. `layout.editMode`, `view.reopenTab`, and `session.newTab` are not set. A matching file is left unchanged, including `revision`.
+- When the resolved profile sets `DESKTOP_HUB_URL`, writes `~/.hermes/gateway-connections.json` so Desktop's primary connection is the hub (`https://hermes.pufferfish-cod.ts.net` on the personal profile). First launch asks for a one-time hub sign-in instead of the local provider setup screen. Other connections, tokens, headers, and extra fields stay. A matching file is left unchanged, including `revision`.
 - Plasma skips `~/.local/share/icons/hicolor` without `index.theme`, so `Icon=hermes` draws nothing. The install writes that index, points `Icon=` at the installed PNG, sets `StartupWMClass=Hermes` (a packaged window still matches `com.nousresearch.hermes.desktop`), and sets `desktop.manage_launcher_entry` false so Hermes does not rewrite the entry.
 - Sets the timezone to `America/New_York` and writes a one-line `SOUL.md` role.
 - Runs the gateway with the systemd user unit `hermes-spoke.service`. Coder has no systemd, so `start_hermes = true` starts it at install instead (`ensure_hermes_gateway`, the same approach as `start_tailscale`).
@@ -33,8 +34,8 @@ HERMES_HUB_KEY=... ./install.sh hermes
 
 `hermes/hub.<profile>.env` is resolved with `resolve_asset`:
 
-- `home` (the default `hub.env`): `http://hermes-api.pufferfish-cod.ts.net:8642` on the personal tailnet. This host is being added in a separate homelab PR.
-- `work` and `coder`: `http://kai-hermes-hub:8642` on the work tailnet.
+- `home` (the default `hub.env`): `HUB_URL=http://hermes-api.pufferfish-cod.ts.net:8642` on the personal tailnet (spoke API). `DESKTOP_HUB_URL=https://hermes.pufferfish-cod.ts.net` is the Desktop/Webapp URL. This host is being added in a separate homelab PR.
+- `work` and `coder`: `HUB_URL=http://kai-hermes-hub:8642` on the work tailnet. `DESKTOP_HUB_URL` is unset, so install does not add a personal-tailnet Desktop connection.
 
 ## kai-g727
 
